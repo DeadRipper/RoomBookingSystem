@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using RBA.DBase.Security;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RBA.DBase.DBRelations;
 using RBA.DBase.Managers.DbWorker;
@@ -30,7 +31,7 @@ namespace RBA.DBase.Workers.UserWorkers
             await appDbContext.Users.AddAsync(new UserModel
             {
                 UserName = request.UserName,
-                Password = request.Password,
+                Password = PasswordHasher.Hash(request.Password),
                 Email = request.Email
             });
             await appDbContext.SaveChangesAsync();

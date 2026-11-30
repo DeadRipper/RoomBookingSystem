@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using RBA.DBase.Security;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RBA.DBase.DBRelations;
 using RBA.DBase.Managers.Admin;
@@ -89,16 +90,20 @@ namespace RBA.DBase.Workers.AdminWorkers
                 return false;
             }
 
-            var passCheck = await appDbContext.AdminInfo.Where(x => x.Username == request.UserName && x.Password == request.Password).FirstOrDefaultAsync();
+            var info = await appDbContext.AdminInfo.FirstOrDefaultAsync(x => x.Username == request.UserName);
 
-            if (passCheck == null)
+            if (info == null || !PasswordHasher.Verify(request.Password, info.Password, out var needsRehash))
             {
                 logger.LogWarning($"Login attempt failed for Admin Username: {request.UserName}");
                 return false;
             }
 
-            var info = await appDbContext.AdminInfo
-                .FirstAsync(x => x.Username == request.UserName && x.Password == request.Password);
+            if (needsRehash)
+            {
+                // transparently upgrade a legacy plaintext password to a salted hash
+                info.Password = PasswordHasher.Hash(request.Password);
+            }
+
             info.CurrentlyIn = 1;
             info.LoginDate = DateTime.Now;
 
