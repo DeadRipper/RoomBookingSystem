@@ -15,6 +15,14 @@ namespace RoomBookingApp.Controllers
         [HttpPost("getToken")]
         public async Task<IActionResult> GetToken([FromBody] GetTokenRequest request)
         {
+            if (request == null || string.IsNullOrEmpty(request.ClientId) || string.IsNullOrEmpty(request.ClientSecret))
+            {
+                return BadRequest(new
+                {
+                    errorCode = 1
+                });
+            }
+
             var tokenRes = await authManager.GetToken(request);
 
             if (tokenRes.ErrorCode != 0)

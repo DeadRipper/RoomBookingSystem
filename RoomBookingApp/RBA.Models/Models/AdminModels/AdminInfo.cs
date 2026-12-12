@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace RBA.Models.Models.AdminModels
@@ -14,6 +15,7 @@ namespace RBA.Models.Models.AdminModels
         public DateTime LogoutDate { get; set; }
         public List<string> Roles { get; set; }
         public int CurrentlyIn { get; set; }
+        [Required]
         public string Secret { get; set; }
     }
 }

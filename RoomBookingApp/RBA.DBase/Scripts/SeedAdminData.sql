@@ -40,18 +40,18 @@ DBCC CHECKIDENT ('dbo.AdminInfo', RESEED, 0);
 -- 2. AdminInfo (Id is generated: 1..5 in the order below)
 --    Previous session = LoginDate .. LogoutDate, ending N days/hours ago.
 -------------------------------------------------------------------------------
-INSERT INTO dbo.AdminInfo (Username, Password, Email, Roles, LoginDate, LogoutDate, CurrentlyIn)
+INSERT INTO dbo.AdminInfo (Username, Password, Email, Roles, LoginDate, LogoutDate, CurrentlyIn, Secret)
 VALUES
     (N'1',      N'1',   N'admin@roombooking.local',      N'["SuperAdmin"]',
-        DATEADD(HOUR, -26, SYSDATETIME()), DATEADD(HOUR, -24, SYSDATETIME()), 0),
+        DATEADD(HOUR, -26, SYSDATETIME()), DATEADD(HOUR, -24, SYSDATETIME()), 0, N'123'),
     (N'dmakarenko', N'Passw0rd!1', N'dmakarenko@roombooking.local', N'["Admin","RoomManager"]',
-        DATEADD(HOUR, -52, SYSDATETIME()), DATEADD(HOUR, -50, SYSDATETIME()), 0),
+        DATEADD(HOUR, -52, SYSDATETIME()), DATEADD(HOUR, -50, SYSDATETIME()), 0, N'456'),
     (N'olena',      N'Passw0rd!2', N'olena@roombooking.local',      N'["Admin"]',
-        DATEADD(HOUR, -76, SYSDATETIME()), DATEADD(HOUR, -75, SYSDATETIME()), 0),
+        DATEADD(HOUR, -76, SYSDATETIME()), DATEADD(HOUR, -75, SYSDATETIME()), 0, N'789'),
     (N'manager',    N'Passw0rd!3', N'manager@roombooking.local',    N'["RoomManager"]',
-        DATEADD(HOUR, -100, SYSDATETIME()), DATEADD(HOUR, -98, SYSDATETIME()), 0),
+        DATEADD(HOUR, -100, SYSDATETIME()), DATEADD(HOUR, -98, SYSDATETIME()), 0, N'012'),
     (N'auditor',    N'Passw0rd!4', N'auditor@roombooking.local',    N'["ReadOnly"]',
-        DATEADD(HOUR, -124, SYSDATETIME()), DATEADD(HOUR, -123, SYSDATETIME()), 0);
+        DATEADD(HOUR, -124, SYSDATETIME()), DATEADD(HOUR, -123, SYSDATETIME()), 0, N'345');
 
 -------------------------------------------------------------------------------
 -- 3. Admins: one row per AdminInfo, linked through AdminInfoId

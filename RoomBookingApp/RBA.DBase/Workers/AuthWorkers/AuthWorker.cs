@@ -19,7 +19,7 @@ namespace RBA.DBase.Workers.AuthWorkers
 
         public async Task<AuthModel> GetToken(GetTokenRequest request)
         {
-            var isecret = await appDbContext.AdminInfo.FirstOrDefaultAsync(a => a.Secret == request.ClientSecret);
+            var isecret = await appDbContext.AdminInfo.FirstOrDefaultAsync(a => a.Username == request.ClientId && a.Secret == request.ClientSecret);
             if (isecret == null)
                 return new AuthModel()
                 {
