@@ -14,5 +14,6 @@ namespace RBA.Models.Models.AdminModels
         public DateTime LogoutDate { get; set; }
         public List<string> Roles { get; set; }
         public int CurrentlyIn { get; set; }
+        public string Secret { get; set; }
     }
 }

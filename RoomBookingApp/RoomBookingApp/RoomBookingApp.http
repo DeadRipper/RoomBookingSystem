@@ -8,7 +8,10 @@ Content-Type: application/json
 ###
 
 GET {{RoomBookingApp_HostAddress}}/api/Token/getToken
+Accept: application/json
+Content-Type: application/json
 
+{"ClientId": "your_client_id", "ClientSecret": "your_client_secret"}
 
 ###
 POST {{RoomBookingApp_HostAddress}}/api/Admin/login

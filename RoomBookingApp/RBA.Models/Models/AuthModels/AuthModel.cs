@@ -10,5 +10,6 @@ namespace RBA.Models.Models.AuthModels
         public string Token { get; set; }
         public DateTime ExpirationDate { get; set; }
         public DateTime CreationDate { get; set; }
+        public int ErrorCode { get; set; }
     }
 }
