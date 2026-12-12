@@ -1,5 +1,7 @@
 # RoomBookingSystem
 
+[![CI](https://github.com/DeadRipper/RoomBookingSystem/actions/workflows/ci.yml/badge.svg)](https://github.com/DeadRipper/RoomBookingSystem/actions/workflows/ci.yml)
+
 A .NET 10 Web API for booking meeting rooms: JWT-protected endpoints for users and admins, a SQL Server database via EF Core, and unit tests for the data layer.
 
 ## What it does
