@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using ModelContextProtocol.AspNetCore;
 using RBA.CacheBookings;
 using RBA.DBase.DBRelations;
 using RBA.DBase.Managers.Admin;
@@ -16,6 +17,7 @@ using RBA.DBase.Workers.RoomWorkers;
 using RBA.DBase.Workers.UserWorkers;
 using RoomBookingApp.Helpers;
 using RoomBookingApp.Middlewares;
+using RoomBookingApp.Tools;
 
 namespace RoomBookingApp
 {
@@ -76,6 +78,17 @@ namespace RoomBookingApp
                     ClockSkew = TimeSpan.FromMinutes(1)
                 };
             });
+
+            builder.Services
+                .AddMcpServer()
+                .WithHttpTransport(options =>
+                {
+                    // Stateless mode is recommended for servers that don't need
+                    // server-to-client requests like sampling or elicitation.
+                    // See https://csharp.sdk.modelcontextprotocol.io/concepts/transports/transports.html for details.
+                    options.Stateless = true;
+                })
+                .WithTools<Tools.RegisterUserTool>();
 
             var app = builder.Build();
             
