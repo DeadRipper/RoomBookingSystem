@@ -60,7 +60,7 @@ namespace RBA.DBase.Workers.AdminWorkers
 
         public async Task<RoomModel> InsertNewRoom(NewRoomRequest request, CancellationToken cancellationToken)
         {
-            var getAmenity = await appDbContext.Amenities.FirstOrDefaultAsync(a => a.Id == request.Amenities.Id);
+            var getAmenity = await appDbContext.Amenities.FirstOrDefaultAsync(a => a.Id == request.Amenities.Id, cancellationToken);
 
             if (getAmenity == null)
             {
@@ -83,14 +83,14 @@ namespace RBA.DBase.Workers.AdminWorkers
 
         public async Task<bool> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
-            var isUserExists = await appDbContext.AdminInfo.AnyAsync(x => x.Username == request.UserName);
+            var isUserExists = await appDbContext.AdminInfo.AnyAsync(x => x.Username == request.UserName, cancellationToken);
             if (!isUserExists)
             {
                 logger.LogWarning($"Login attempt failed for Admin Username: {request.UserName}");
                 return false;
             }
 
-            var info = await appDbContext.AdminInfo.FirstOrDefaultAsync(x => x.Username == request.UserName);
+            var info = await appDbContext.AdminInfo.FirstOrDefaultAsync(x => x.Username == request.UserName, cancellationToken);
 
             if (info == null || !PasswordHasher.Verify(request.Password, info.Password, out var needsRehash))
             {
@@ -123,7 +123,7 @@ namespace RBA.DBase.Workers.AdminWorkers
                 return false;
             }
 
-            var info = await appDbContext.AdminInfo.FirstAsync(x => x.Username == request.UserName);
+            var info = await appDbContext.AdminInfo.FirstAsync(x => x.Username == request.UserName, cancellationToken);
             info.CurrentlyIn = 0;
             info.LogoutDate = DateTime.Now;
 
