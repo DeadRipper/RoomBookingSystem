@@ -11,7 +11,7 @@ POST {{RoomBookingApp_HostAddress}}/api/Token/getToken
 Accept: application/json
 Content-Type: application/json
 
-{"ClientId": "your_client_id", "ClientSecret": "123"}
+{"ClientId": "1", "ClientSecret": "123"}
 
 ###
 POST {{RoomBookingApp_HostAddress}}/api/Admin/login

@@ -12,14 +12,14 @@ namespace RBA.DBase.Managers.Admin
 {
     public interface IAdminManagment
     {
-        Task<bool> LoginAsync(LoginRequest request);
-        Task<bool> LogoutAsync(LogoutRequest request);
-        Task<RoomModel> InsertNewRoom(NewRoomRequest request);
-        Task<List<AmenityModel>> GetRoomConfigs();
-        Task<int> GetTotalBookings();
-        Task<int> GetAllRoomsCount();
-        Task<int> GetTodayBookings();
-        Task<List<ReservationModel>> GetAllReservations();
-        Task<bool> CancelBookingAsync(CancelBookingRequest request);
+        Task<bool> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
+        Task<bool> LogoutAsync(LogoutRequest request, CancellationToken cancellationToken);
+        Task<RoomModel> InsertNewRoom(NewRoomRequest request, CancellationToken cancellationToken);
+        Task<List<AmenityModel>> GetRoomConfigs(CancellationToken cancellationToken);
+        Task<int> GetTotalBookings(CancellationToken cancellationToken);
+        Task<int> GetAllRoomsCount(CancellationToken cancellationToken);
+        Task<int> GetTodayBookings(CancellationToken cancellationToken);
+        Task<List<ReservationModel>> GetAllReservations(CancellationToken cancellationToken);
+        Task<bool> CancelBookingAsync(CancelBookingRequest request, CancellationToken cancellationToken);
     }
 }

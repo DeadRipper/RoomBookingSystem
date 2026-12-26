@@ -35,9 +35,9 @@ namespace RoomBookingApp.Controllers
 
         [Authorize]
         [HttpPost("registrate")]
-        public async Task<IActionResult> RegistrateUser([FromBody] RegistrationRequest request)
+        public async Task<IActionResult> RegistrateUser([FromBody] RegistrationRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await userManagment.RegistrateUserAsync(request));
+            return Ok(await userManagment.RegistrateUserAsync(request, cancellationToken));
         }
     }
 }

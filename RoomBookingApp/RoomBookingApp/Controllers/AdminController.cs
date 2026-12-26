@@ -15,62 +15,62 @@ namespace RoomBookingApp.Controllers
     {
         [Authorize]
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
         {
-            if (!await _adminManagment.LoginAsync(request))
+            if (!await _adminManagment.LoginAsync(request, cancellationToken))
                 return Unauthorized();
             return Ok();
         }
 
         [Authorize]
         [HttpPost("logout")]
-        public async Task<IActionResult> Logout([FromBody] LogoutRequest request)
+        public async Task<IActionResult> Logout([FromBody] LogoutRequest request, CancellationToken cancellationToken)
         {
-            if (!await _adminManagment.LogoutAsync(request))
+            if (!await _adminManagment.LogoutAsync(request, cancellationToken))
                 return BadRequest();
             return Ok();
         }
 
         [Authorize]
         [HttpGet("getAllRoomsCount")]
-        public async Task<IActionResult> GetAllRoomsCount()
+        public async Task<IActionResult> GetAllRoomsCount(CancellationToken cancellationToken)
         {
-            return Ok(await _adminManagment.GetAllRoomsCount());
+            return Ok(await _adminManagment.GetAllRoomsCount(cancellationToken));
         }
 
         [Authorize]
         [HttpGet("getTodayBookings")]
-        public async Task<IActionResult> GetTodayBookings()
+        public async Task<IActionResult> GetTodayBookings(CancellationToken cancellationToken)
         {
-            return Ok(await _adminManagment.GetTodayBookings());
+            return Ok(await _adminManagment.GetTodayBookings(cancellationToken));
         }
 
         [Authorize]
         [HttpGet("totalBookings")]
-        public async Task<IActionResult> TotalBookings()
+        public async Task<IActionResult> TotalBookings(CancellationToken cancellationToken)
         {
-            return Ok(await _adminManagment.GetTotalBookings());
+            return Ok(await _adminManagment.GetTotalBookings(cancellationToken));
         }
 
         [Authorize]
         [HttpGet("getAllReservations")]
-        public async Task<IActionResult> GetAllReservations()
+        public async Task<IActionResult> GetAllReservations(CancellationToken cancellationToken)
         {
-            return Ok(await _adminManagment.GetAllReservations());
+            return Ok(await _adminManagment.GetAllReservations(cancellationToken));
         }
 
         [Authorize]
         [HttpGet("getRoomConfigs")]
-        public async Task<IActionResult> GetRoomConfigs()
+        public async Task<IActionResult> GetRoomConfigs(CancellationToken cancellationToken)
         {
-            return Ok(await _adminManagment.GetRoomConfigs());
+            return Ok(await _adminManagment.GetRoomConfigs(cancellationToken));
         }
 
         [Authorize]
         [HttpPost("addRoom")]
-        public async Task<IActionResult> AddRoom([FromBody] NewRoomRequest request)
+        public async Task<IActionResult> AddRoom([FromBody] NewRoomRequest request, CancellationToken cancellationToken)
         {            
-            var newRoom = await _adminManagment.InsertNewRoom(request);
+            var newRoom = await _adminManagment.InsertNewRoom(request, cancellationToken);
             if (newRoom == null)
                 return BadRequest();
             return Ok(newRoom);
@@ -78,9 +78,9 @@ namespace RoomBookingApp.Controllers
 
         [Authorize]
         [HttpPost("cancelBooking")]
-        public async Task<IActionResult> CancelBooking([FromBody] CancelBookingRequest request)
+        public async Task<IActionResult> CancelBooking([FromBody] CancelBookingRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _adminManagment.CancelBookingAsync(request));
+            return Ok(await _adminManagment.CancelBookingAsync(request, cancellationToken));
         }
     }
 }
