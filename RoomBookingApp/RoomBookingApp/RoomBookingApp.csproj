@@ -7,7 +7,7 @@
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <ContainerRuntimeIdentifier>win-x64</ContainerRuntimeIdentifier>
     <EnableSdkContainerDebugging>True</EnableSdkContainerDebugging>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-nanoserver-ltsc2022</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-nanoserver-ltsc2022</ContainerBaseImage>
     <UserSecretsId>f30c41ab-8175-497e-b931-4bafe6d1a633</UserSecretsId>
   </PropertyGroup>
 

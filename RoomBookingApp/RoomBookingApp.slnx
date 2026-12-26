@@ -1,7 +1,4 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path=".mcp.json" />
-  </Folder>
   <Folder Name="/Tests/">
     <Project Path="RBA.DBase.Tests/RBA.DBase.Tests.csproj" Id="d6ef8ebf-d400-49ba-8004-7dec214012f4" />
   </Folder>
