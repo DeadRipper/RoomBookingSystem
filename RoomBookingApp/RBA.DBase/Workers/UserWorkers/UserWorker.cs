@@ -13,12 +13,27 @@ namespace RBA.DBase.Workers.UserWorkers
 {
     public class UserWorker(IUserDBWorker dBWorker, ILogger<UserWorker> logger) : IUserManager
     {
-        public async Task<bool> RegistrateUserAsync(RegistrationRequest request)
+        public async Task<RegistrationResponse> RegistrateUserAsync(RegistrationRequest request)
         {
             logger.LogInformation("UserWorker: RegistrateUserAsync called with UserName: {UserName}", request.UserName);
             var result = await dBWorker.AddUserAsync(request);
             logger.LogInformation("UserWorker: RegistrateUserAsync completed with result: {Result}", result);
-            return result;
+
+            if (!result)
+            {
+                return new RegistrationResponse
+                {
+                    ErrorCode = 1,
+                    ErrorMessage = "Failed to register user"
+                };
+            }
+
+            return new RegistrationResponse
+            {
+                UserName = request.UserName,
+                Email = request.Email,
+                Password = request.Password
+            };
         }
 
         public async Task<int> GetUserId(GetUserIdRequest request)

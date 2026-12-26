@@ -28,13 +28,21 @@ namespace RBA.DBase.Workers.UserWorkers
     {
         public async Task<bool> AddUserAsync(RegistrationRequest request)
         {
-            await appDbContext.Users.AddAsync(new UserModel
+            try
             {
-                UserName = request.UserName,
-                Password = PasswordHasher.Hash(request.Password),
-                Email = request.Email
-            });
-            await appDbContext.SaveChangesAsync();
+                await appDbContext.Users.AddAsync(new UserModel
+                {
+                    UserName = request.UserName,
+                    Password = PasswordHasher.Hash(request.Password),
+                    Email = request.Email
+                });
+                await appDbContext.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error adding user to the database");
+                return false;
+            }
             return true;
         }
 

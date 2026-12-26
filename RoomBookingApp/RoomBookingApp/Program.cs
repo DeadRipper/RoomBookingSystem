@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using ModelContextProtocol.AspNetCore;
 using RBA.CacheBookings;
 using RBA.DBase.DBRelations;
 using RBA.DBase.Managers.Admin;
@@ -88,7 +87,7 @@ namespace RoomBookingApp
                     // See https://csharp.sdk.modelcontextprotocol.io/concepts/transports/transports.html for details.
                     options.Stateless = true;
                 })
-                .WithTools<Tools.RegisterUserTool>();
+                .WithTools<RegisterUserTool>();
 
             var app = builder.Build();
             
