@@ -15,7 +15,7 @@ namespace RBA.DBase.Workers.AuthWorkers
 {
     public class DbAuthWorker(AppDbContext appDbContext, ILogger<DbAuthWorker> logger, IConfiguration configuration) : IDbAuthManager
     {
-        public async Task<AuthModel> GenerateToken(GetTokenRequest request)
+        public async Task<AuthModel> GenerateToken(GetTokenRequest request, CancellationToken cancellationToken)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
@@ -41,7 +41,7 @@ namespace RBA.DBase.Workers.AuthWorkers
             };
 
             appDbContext.Auths.Add(authResp);
-            await appDbContext.SaveChangesAsync();
+            await appDbContext.SaveChangesAsync(cancellationToken);
             return authResp;
         }
     }

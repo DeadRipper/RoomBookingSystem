@@ -1,8 +1,12 @@
 {
+  "inputs": [
+    { "type": "promptString", "id": "rb-token", "description": "RoomBooking JWT", "password": true }
+  ],
   "servers": {
     "roombooking": {
       "type": "http",
-      "url": "https://localhost:7126/mcp"
+      "url": "https://localhost:7126/roomBooking/mcp",
+      "headers": { "Authorization": "Bearer ${input:rb-token}" }
     }
   }
 }

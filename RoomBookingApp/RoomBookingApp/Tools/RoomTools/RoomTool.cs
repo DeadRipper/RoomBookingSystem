@@ -6,13 +6,11 @@ namespace RoomBookingApp.Tools.RoomTools
 {
     public class RoomTool(ILogger<RoomTool> logger, IRoomManager roomManager)
     {
-        [McpServerTool]
+        [McpServerTool(ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
         [Description("Returns a list of all rooms available in the system.")]
         public async Task<string> GetAllRooms(CancellationToken cancellationToken)
         {
-            // Logic to retrieve all rooms
             logger.LogInformation("Retrieving all rooms.");
-            // Additional logic here
             return await roomManager.GetAllRooms(cancellationToken);
         }
     }

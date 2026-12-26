@@ -56,7 +56,7 @@ namespace RBA.DBase.Workers.RoomWorkers
 
         public async Task<IEnumerable<RoomModel>> GetAllRooms(CancellationToken cancellationToken)
         {
-            return await appDbContext.Rooms.Where(x => x.Id != 0).ToListAsync();
+            return await appDbContext.Rooms.Where(x => x.Id != 0).ToListAsync(cancellationToken);
         }
 
         public async Task<RoomState> GetRoomAvailabilityState(CheckRoomAvailableRequest checkRoomAvailableRequest)

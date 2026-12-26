@@ -38,7 +38,7 @@ namespace RBA.DBase.Tests
         public async Task Check_new_insert_correct_create_new_room(NewRoomRequest request)
         {
             using var context = new AppDbContext(_contextOptions);
-            var result = await new AdminDbWorker(context, loggerMock.Object).InsertNewRoom(request);
+            var result = await new AdminDbWorker(context, loggerMock.Object).InsertNewRoom(request, CancellationToken.None);
             Assert.That(result, Is.Not.Null);
         }
 
@@ -46,7 +46,7 @@ namespace RBA.DBase.Tests
         public async Task Check_new_insert_incorrect_amenty_not_create_new_room(NewRoomRequest request)
         {
             using var context = new AppDbContext(_contextOptions);
-            var result = await new AdminDbWorker(context, loggerMock.Object).InsertNewRoom(request);
+            var result = await new AdminDbWorker(context, loggerMock.Object).InsertNewRoom(request, CancellationToken.None);
             Assert.That(result, Is.Null);
         }
 

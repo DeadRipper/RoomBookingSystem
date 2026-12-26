@@ -13,7 +13,7 @@ namespace RoomBookingApp.Controllers
     {
         //[Consumes("application/json")]
         [HttpPost("getToken")]
-        public async Task<IActionResult> GetToken([FromBody] GetTokenRequest request)
+        public async Task<IActionResult> GetToken([FromBody] GetTokenRequest request, CancellationToken cancellationToken)
         {
             if (request == null || string.IsNullOrEmpty(request.ClientId) || string.IsNullOrEmpty(request.ClientSecret))
             {
@@ -23,7 +23,7 @@ namespace RoomBookingApp.Controllers
                 });
             }
 
-            var tokenRes = await authManager.GetToken(request);
+            var tokenRes = await authManager.GetToken(request, cancellationToken);
 
             if (tokenRes.ErrorCode != 0)
             {

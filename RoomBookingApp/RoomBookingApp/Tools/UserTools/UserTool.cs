@@ -7,20 +7,19 @@ using System.ComponentModel;
 namespace RoomBookingApp.Tools.UserTools
 {
     public class UserTool(ILogger<UserTool> logger, IUserManager userManagment)
-    {        
-        [McpServerTool]
+    {
+        [McpServerTool(ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
         [Description("Registers a new user. Input username, password, and email. On success, returns a confirmation message, on failure, returns an error message and the error code.")]
-        public string RegisterUser(string username, string password, string email, CancellationToken ct)
+        public async Task<string> RegisterUser(string username, string password, string email, CancellationToken ct)
         {
-            // Logic to register a new user
             logger.LogInformation("Registering user: {username}, Email: {email}", username, email);
-            // Additional registration logic here
-            var result = userManagment.RegistrateUserAsync(new RegistrationRequest
+
+            var result = await userManagment.RegistrateUserAsync(new RegistrationRequest
             {
                 UserName = username,
                 Password = password,
                 Email = email
-            }, ct).Result;
+            }, ct);
 
             if (result.ErrorCode.HasValue && result.ErrorCode.Value != 0)
             {

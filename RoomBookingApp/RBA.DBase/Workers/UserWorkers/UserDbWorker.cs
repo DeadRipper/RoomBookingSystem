@@ -35,8 +35,8 @@ namespace RBA.DBase.Workers.UserWorkers
                     UserName = request.UserName,
                     Password = PasswordHasher.Hash(request.Password),
                     Email = request.Email
-                });
-                await appDbContext.SaveChangesAsync();
+                }, cancellationToken);
+                await appDbContext.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

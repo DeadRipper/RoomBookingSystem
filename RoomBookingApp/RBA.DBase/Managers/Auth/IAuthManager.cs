@@ -8,7 +8,7 @@ namespace RBA.DBase.Managers.Auth
 {
     public interface IAuthManager
     {
-        Task<AuthModel> GenerateToken(GetTokenRequest request);
-        Task<AuthModel> GetToken(GetTokenRequest request);
+        Task<AuthModel> GenerateToken(GetTokenRequest request, CancellationToken cancellationToken);
+        Task<AuthModel> GetToken(GetTokenRequest request, CancellationToken cancellationToken);
     }
 }

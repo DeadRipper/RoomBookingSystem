@@ -15,6 +15,7 @@ using RBA.DBase.Workers.AuthWorkers;
 using RBA.DBase.Workers.RoomWorkers;
 using RBA.DBase.Workers.UserWorkers;
 using RoomBookingApp.Helpers;
+using RoomBookingApp.Helpers.ExceptionHelper;
 using RoomBookingApp.Middlewares;
 using RoomBookingApp.Tools.RoomTools;
 using RoomBookingApp.Tools.UserTools;
@@ -52,6 +53,8 @@ namespace RoomBookingApp
             builder.Services.AddTransient<IUserDBWorker, UserDbWorker>();
             builder.Services.AddTransient<IAdminDbManager, AdminDbWorker>();
 
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
             builder.Services.AddHttpLogging(logging =>
             {
