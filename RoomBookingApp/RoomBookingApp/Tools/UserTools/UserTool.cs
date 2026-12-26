@@ -8,7 +8,7 @@ namespace RoomBookingApp.Tools.UserTools
 {
     public class UserTool(ILogger<UserTool> logger, IUserManager userManagment)
     {
-        [McpServerTool(ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+        [McpServerTool(ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
         [Description("Registers a new user. Input username, password, and email. On success, returns a confirmation message, on failure, returns an error message and the error code.")]
         public async Task<string> RegisterUser(string username, string password, string email, CancellationToken ct)
         {

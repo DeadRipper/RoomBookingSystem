@@ -95,7 +95,9 @@ namespace RoomBookingApp
                 .WithTools<RoomTool>();
 
             var app = builder.Build();
-            
+
+            app.UseExceptionHandler();
+
             app.UseHttpLogging();
 
             using (var scope = app.Services.CreateScope())
