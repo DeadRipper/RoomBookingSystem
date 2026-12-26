@@ -17,9 +17,9 @@ namespace RoomBookingApp.Controllers
     {
         [Authorize]
         [HttpPost("getAllrooms")]
-        public async Task<IActionResult> RoomInfo()
+        public async Task<IActionResult> RoomInfo(CancellationToken cancellationToken)
         {
-            return Ok(await _roomManagment.GetAllRooms() ?? "no rooms");
+            return Ok(await _roomManagment.GetAllRooms(cancellationToken) ?? "no rooms");
         }
 
         [Authorize]

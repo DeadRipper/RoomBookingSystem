@@ -54,7 +54,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             return BookState.Confirmed;
         }
 
-        public async Task<IEnumerable<RoomModel>> GetAllRooms()
+        public async Task<IEnumerable<RoomModel>> GetAllRooms(CancellationToken cancellationToken)
         {
             return await appDbContext.Rooms.Where(x => x.Id != 0).ToListAsync();
         }

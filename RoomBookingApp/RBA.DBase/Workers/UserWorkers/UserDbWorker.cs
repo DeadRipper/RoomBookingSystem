@@ -26,7 +26,7 @@ namespace RBA.DBase.Workers.UserWorkers
 {
     public class UserDbWorker(AppDbContext appDbContext, ILogger<UserDbWorker> logger) : IUserDBWorker
     {
-        public async Task<bool> AddUserAsync(RegistrationRequest request)
+        public async Task<bool> AddUserAsync(RegistrationRequest request, CancellationToken cancellationToken)
         {
             try
             {

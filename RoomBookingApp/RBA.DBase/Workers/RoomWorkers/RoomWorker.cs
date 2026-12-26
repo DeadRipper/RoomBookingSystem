@@ -14,10 +14,10 @@ namespace RBA.DBase.Workers.RoomWorkers
 {
     public class RoomWorker(ICacheWorker cacheWorker, IRoomDbManager dbWorker, ILogger<RoomWorker> logger) : IRoomManager
     {
-        public async Task<string> GetAllRooms()
+        public async Task<string> GetAllRooms(CancellationToken cancellationToken)
         {
             logger.LogInformation("Getting information for all rooms");
-            return JsonSerializer.Serialize(await dbWorker.GetAllRooms());
+            return JsonSerializer.Serialize(await dbWorker.GetAllRooms(cancellationToken));
         }
 
         public async Task<string> GetRoomInfo()

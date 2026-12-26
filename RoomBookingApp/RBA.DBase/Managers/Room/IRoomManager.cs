@@ -16,6 +16,6 @@ namespace RBA.DBase.Managers.Room
         Task<BookState> UnbookRoom(UnbookRoomRequest unbookRoomRequest);
         Task<ChangesState> ChangeBookingSettings(ChangeBookingSettingsRequest changeBookingSettingsRequest);
         Task<string> GetRoomInfo();
-        Task<string> GetAllRooms();
+        Task<string> GetAllRooms(CancellationToken cancellationToken);
     }
 }

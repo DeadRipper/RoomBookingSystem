@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "roombooking": {
+      "type": "http",
+      "url": "https://localhost:7126/mcp"
+    }
+  }
+}

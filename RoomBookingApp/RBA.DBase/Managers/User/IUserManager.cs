@@ -13,6 +13,6 @@ namespace RBA.DBase.Managers.User
         Task<UserModel> GetUserById(GetUserByIdRequest request);
         Task<int> GetUserId(GetUserIdRequest request);
         Task<List<int>> GetAllUsersId();
-        Task<RegistrationResponse> RegistrateUserAsync(RegistrationRequest request);
+        Task<RegistrationResponse> RegistrateUserAsync(RegistrationRequest request, CancellationToken cancellationToken);
     }
 }

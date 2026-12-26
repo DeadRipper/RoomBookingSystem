@@ -13,10 +13,10 @@ namespace RBA.DBase.Workers.UserWorkers
 {
     public class UserWorker(IUserDBWorker dBWorker, ILogger<UserWorker> logger) : IUserManager
     {
-        public async Task<RegistrationResponse> RegistrateUserAsync(RegistrationRequest request)
+        public async Task<RegistrationResponse> RegistrateUserAsync(RegistrationRequest request, CancellationToken cancellationToken)
         {
             logger.LogInformation("UserWorker: RegistrateUserAsync called with UserName: {UserName}", request.UserName);
-            var result = await dBWorker.AddUserAsync(request);
+            var result = await dBWorker.AddUserAsync(request, cancellationToken);
             logger.LogInformation("UserWorker: RegistrateUserAsync completed with result: {Result}", result);
 
             if (!result)

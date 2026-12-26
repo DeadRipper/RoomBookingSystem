@@ -16,7 +16,8 @@ using RBA.DBase.Workers.RoomWorkers;
 using RBA.DBase.Workers.UserWorkers;
 using RoomBookingApp.Helpers;
 using RoomBookingApp.Middlewares;
-using RoomBookingApp.Tools;
+using RoomBookingApp.Tools.RoomTools;
+using RoomBookingApp.Tools.UserTools;
 
 namespace RoomBookingApp
 {
@@ -87,7 +88,8 @@ namespace RoomBookingApp
                     // See https://csharp.sdk.modelcontextprotocol.io/concepts/transports/transports.html for details.
                     options.Stateless = true;
                 })
-                .WithTools<RegisterUserTool>();
+                .WithTools<UserTool>()
+                .WithTools<RoomTool>();
 
             var app = builder.Build();
             
@@ -106,11 +108,13 @@ namespace RoomBookingApp
 
             app.UseAuthentication();
 
-            app.UseHttpsRedirection();            
+            app.UseHttpsRedirection();
 
             app.UseAuthorization();
 
             app.MapControllers();
+
+            app.MapMcp("/roomBooking/mcp").RequireAuthorization();
 
             app.Run();
         }
