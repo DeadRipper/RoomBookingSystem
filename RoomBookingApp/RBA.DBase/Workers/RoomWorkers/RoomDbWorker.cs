@@ -45,7 +45,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             var reservation = new ReservationModel
             {
                 RoomId = bookRoomRequest.RoomId,
-                Date = bookRoomRequest.BookingDate,
+                Date = bookRoomRequest.BookingDate.ToUniversalTime(),
                 UserId = bookRoomRequest.UserId,
                 MeetingTitle = bookRoomRequest.MeetingTitle
             };
@@ -65,7 +65,8 @@ namespace RBA.DBase.Workers.RoomWorkers
             var result = await appDbContext.Rooms.AsNoTracking()
                 .Include(r => r.Amenities)
                 .Where(r => 
-                !appDbContext.Reservations.Any(res => res.Date.ToUniversalTime() == dateUtc) 
+                !appDbContext.Reservations.Any(res => res.RoomId == r.Id 
+                && res.Date == dateUtc) 
                 && r.Capacity >= findAvailableRoomRequest.Capacity)
                 .Select(r => new FindAvailableRoomResponse { RoomId = r.Id, Name = r.Name })
                 .ToListAsync(cancellationToken);

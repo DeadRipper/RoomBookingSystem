@@ -1,4 +1,5 @@
-﻿using ModelContextProtocol.Server;
+﻿using ModelContextProtocol;
+using ModelContextProtocol.Server;
 using RBA.DBase.Managers.Room;
 using RBA.Models.Models.RoomBookingModels;
 using RBA.Models.Request.RoomBooking.ChangeBookingSettings;
@@ -54,7 +55,7 @@ namespace RoomBookingApp.Tools.RoomTools
             if (request.Date == null || request.Capacity == null)
             {
                 logger.LogInformation("Invalid request for finding available rooms.");
-                throw new ArgumentException("Invalid request: Date and Capacity must be provided.");
+                throw new McpException("Invalid request: Date and Capacity must be provided.");
             }
 
             logger.LogInformation("Finding available rooms.");
