@@ -10,10 +10,12 @@ using RBA.DBase.Managers.Auth;
 using RBA.DBase.Managers.DbWorker;
 using RBA.DBase.Managers.Room;
 using RBA.DBase.Managers.User;
+using RBA.DBase.Managers.Vehicle;
 using RBA.DBase.Workers.AdminWorkers;
 using RBA.DBase.Workers.AuthWorkers;
 using RBA.DBase.Workers.RoomWorkers;
 using RBA.DBase.Workers.UserWorkers;
+using RBA.DBase.Workers.VehicleWorker;
 using RoomBookingApp.Helpers;
 using RoomBookingApp.Helpers.ExceptionHelper;
 using RoomBookingApp.Middlewares;
@@ -52,6 +54,9 @@ namespace RoomBookingApp
             builder.Services.AddTransient<IDbAuthManager, DbAuthWorker>();
             builder.Services.AddTransient<IUserDBWorker, UserDbWorker>();
             builder.Services.AddTransient<IAdminDbManager, AdminDbWorker>();
+
+            builder.Services.AddTransient<IVehicleManager, VehicleManager>();
+            builder.Services.AddTransient<IVehicleDBWorker, VehicleDBWorker>();
 
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
