@@ -7,6 +7,7 @@ using RBA.DBase.Workers.RoomWorkers;
 using RBA.Models.Models.RoomBookingModels;
 using RBA.Models.Request.RoomBooking.BookRoom;
 using RBA.Models.Request.RoomBooking.CheckRoomAvailable;
+using RBA.Models.Request.RoomBooking.FindAvailable;
 using RBA.Models.Request.RoomBooking.UnbookRoom;
 using RBA.Models.States;
 
@@ -134,6 +135,22 @@ namespace RBA.DBase.Tests
             Assert.That(result, Is.EqualTo(BookState.Failed));
         }
 
+        [Test, TestCaseSource(nameof(ValidFindAvailableRoomRequests))]
+        public async Task Check_Find_Available_Rooms_finds_available_rooms(FindAvailableRoomRequest request, CancellationToken cancellationToken)
+        {
+            using var context = new AppDbContext(_contextOptions);
+            var result = await new RoomDbWorker(context, loggerMock.Object).FindAvailableRooms(request, cancellationToken);
+            Assert.That(result, Is.Not.Empty);
+        }
+
+        [Test, TestCaseSource(nameof(InvalidFindAvailableRoomRequests))]
+        public async Task Check_Find_Available_Rooms_returns_empty_for_invalid_requests(FindAvailableRoomRequest request, CancellationToken cancellationToken)
+        {
+            using var context = new AppDbContext(_contextOptions);
+            var result = await new RoomDbWorker(context, loggerMock.Object).FindAvailableRooms(request, cancellationToken);
+            Assert.That(result, Is.Empty);
+        }
+
         #region [Test request fixtures]
         public static IEnumerable<TestCaseData> ValidBookingRequests()
         {
@@ -164,6 +181,18 @@ namespace RBA.DBase.Tests
         public static IEnumerable<TestCaseData> InvalidUnbookRoomRequestsWithoutReservationId()
         {
             yield return new TestCaseData(new UnbookRoomRequest { RoomId = 1 }, CancellationToken.None);
+        }
+
+        public static IEnumerable<TestCaseData> ValidFindAvailableRoomRequests()
+        {
+            yield return new TestCaseData(new FindAvailableRoomRequest { Date = DateTime.Parse("2024-01-01T10:00:00"), Capacity = 10 }, CancellationToken.None);
+        }
+
+        public static IEnumerable<TestCaseData> InvalidFindAvailableRoomRequests()
+        {
+            yield return new TestCaseData(new FindAvailableRoomRequest { Date = null, Capacity = 10 }, CancellationToken.None);
+            yield return new TestCaseData(new FindAvailableRoomRequest { Date = DateTime.Parse("2024-01-01T10:00:00"), Capacity = null }, CancellationToken.None);
+            yield return new TestCaseData(new FindAvailableRoomRequest { Date = null, Capacity = null }, CancellationToken.None);
         }
         #endregion
     }

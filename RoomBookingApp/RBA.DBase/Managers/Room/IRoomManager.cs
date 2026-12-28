@@ -19,6 +19,6 @@ namespace RBA.DBase.Managers.Room
         Task<ChangesState> ChangeBookingSettings(ChangeBookingSettingsRequest changeBookingSettingsRequest, CancellationToken cancellationToken);
         Task<string> GetRoomInfo(CancellationToken cancellationToken);
         Task<string> GetAllRooms(CancellationToken cancellationToken);
-        Task<IEnumerable<RoomModel>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken);
+        Task<IEnumerable<FindAvailableRoomResponse>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken);
     }
 }

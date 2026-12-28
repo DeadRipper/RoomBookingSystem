@@ -31,7 +31,7 @@ namespace RoomBookingApp.Tools.RoomTools
             };
         }
 
-        [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false)]
+        [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false)]
         [Description("Changes the settings for a room booking.")]
         public async Task<ChangesState> ChangeBookingSettings(ChangeBookingSettingsRequest request, CancellationToken cancellationToken)
         {
@@ -39,7 +39,7 @@ namespace RoomBookingApp.Tools.RoomTools
             return await roomManager.ChangeBookingSettings(request, cancellationToken);
         }
 
-        [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false)]
+        [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false)]
         [Description("Unbooks a room in the system.")]
         public async Task<BookState> UnbookRoom(UnbookRoomRequest request, CancellationToken cancellationToken)
         {
@@ -49,7 +49,7 @@ namespace RoomBookingApp.Tools.RoomTools
 
         [McpServerTool(ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
         [Description("Finds available rooms in the system.")]
-        public async Task<IEnumerable<RoomModel>> FindAvailableRooms(FindAvailableRoomRequest request, CancellationToken cancellationToken)
+        public async Task<IEnumerable<FindAvailableRoomResponse>> FindAvailableRooms([Description("The request containing the criteria for finding available rooms. DateTime in UTC.")] FindAvailableRoomRequest request, CancellationToken cancellationToken)
         {
             logger.LogInformation("Finding available rooms.");
             return await roomManager.FindAvailableRooms(request, cancellationToken);

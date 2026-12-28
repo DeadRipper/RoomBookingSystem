@@ -59,7 +59,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             return ChangesState.Accepted;
         }
 
-        public async Task<IEnumerable<RoomModel>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken)
+        public async Task<IEnumerable<FindAvailableRoomResponse>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken)
         {
             logger.LogInformation("Finding available rooms.");
             return await dbWorker.FindAvailableRooms(findAvailableRoomRequest, cancellationToken);

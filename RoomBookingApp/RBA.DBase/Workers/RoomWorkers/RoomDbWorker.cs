@@ -55,13 +55,20 @@ namespace RBA.DBase.Workers.RoomWorkers
             return BookState.Confirmed;
         }
 
-        public Task<IEnumerable<RoomModel>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken)
+        public async Task<IEnumerable<FindAvailableRoomResponse>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken)
         {
-            return appDbContext.Rooms.AsNoTracking()
+            if (findAvailableRoomRequest.Date == null || findAvailableRoomRequest.Capacity == null)
+                return Enumerable.Empty<FindAvailableRoomResponse>();
+
+            var result = await appDbContext.Rooms.AsNoTracking()
                 .Include(r => r.Amenities)
-                .Where(r => !appDbContext.Reservations.Any(res => res.RoomId == r.Id && res.Date == findAvailableRoomRequest.Date))
-                .ToListAsync(cancellationToken)
-                .ContinueWith(task => (IEnumerable<RoomModel>)task.Result, cancellationToken);
+                .Where(r => 
+                !appDbContext.Reservations.Any(res => res.RoomId == r.Id && res.Date.ToUniversalTime() == findAvailableRoomRequest.Date.Value.ToUniversalTime()) 
+                && r.Capacity >= findAvailableRoomRequest.Capacity)
+                .Select(r => new FindAvailableRoomResponse { Id = r.Id, Name = r.Name })
+                .ToListAsync(cancellationToken);
+
+            return result;
         }
 
         public async Task<IEnumerable<RoomModel>> GetAllRooms(CancellationToken cancellationToken) => await appDbContext.Rooms.AsNoTracking().Include(r => r.Amenities).Where(x => x.Id != 0).ToListAsync(cancellationToken);
