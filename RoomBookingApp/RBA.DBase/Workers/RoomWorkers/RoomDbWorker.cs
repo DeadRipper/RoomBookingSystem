@@ -5,6 +5,7 @@ using RBA.DBase.Managers.Room;
 using RBA.Models.Models.RoomBookingModels;
 using RBA.Models.Request.RoomBooking.BookRoom;
 using RBA.Models.Request.RoomBooking.CheckRoomAvailable;
+using RBA.Models.Request.RoomBooking.FindAvailable;
 using RBA.Models.Request.RoomBooking.UnbookRoom;
 using RBA.Models.States;
 using System;
@@ -15,7 +16,7 @@ namespace RBA.DBase.Workers.RoomWorkers
 {
     public class RoomDbWorker(AppDbContext appDbContext, ILogger<RoomDbWorker> logger) : IRoomDbManager
     {
-        public async Task<BookState> BookingRoom(BookRoomRequest bookRoomRequest)
+        public async Task<BookState> BookingRoom(BookRoomRequest bookRoomRequest, CancellationToken cancellationToken)
         {
             if (bookRoomRequest.RoomId == 0 || bookRoomRequest.UserId == 0)
                 return BookState.Failed;
@@ -31,7 +32,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             try
             {
                 room = appDbContext?.Rooms?.Where(x => x.Id == bookRoomRequest.RoomId)?.FirstOrDefault();
-                var reserv = appDbContext?.Reservations.Where(r => r.Date == bookRoomRequest.BookingDate && r.RoomId == bookRoomRequest.RoomId)?.FirstOrDefault();
+                var reserv = await appDbContext?.Reservations.Where(r => r.Date == bookRoomRequest.BookingDate && r.RoomId == bookRoomRequest.RoomId)?.FirstOrDefaultAsync(cancellationToken);
                 if (room == null || reserv != null)
                     return BookState.Failed;
             }
@@ -50,20 +51,26 @@ namespace RBA.DBase.Workers.RoomWorkers
             };
             appDbContext.Reservations.Add(reservation);
 
-            await appDbContext.SaveChangesAsync();
+            await appDbContext.SaveChangesAsync(cancellationToken);
             return BookState.Confirmed;
         }
 
-        public async Task<IEnumerable<RoomModel>> GetAllRooms(CancellationToken cancellationToken)
+        public Task<IEnumerable<RoomModel>> FindAvailableRooms(FindAvailableRoomRequest findAvailableRoomRequest, CancellationToken cancellationToken)
         {
-            return await appDbContext.Rooms.Where(x => x.Id != 0).ToListAsync(cancellationToken);
+            return appDbContext.Rooms.AsNoTracking()
+                .Include(r => r.Amenities)
+                .Where(r => !appDbContext.Reservations.Any(res => res.RoomId == r.Id && res.Date == findAvailableRoomRequest.Date))
+                .ToListAsync(cancellationToken)
+                .ContinueWith(task => (IEnumerable<RoomModel>)task.Result, cancellationToken);
         }
 
-        public async Task<RoomState> GetRoomAvailabilityState(CheckRoomAvailableRequest checkRoomAvailableRequest)
+        public async Task<IEnumerable<RoomModel>> GetAllRooms(CancellationToken cancellationToken) => await appDbContext.Rooms.AsNoTracking().Include(r => r.Amenities).Where(x => x.Id != 0).ToListAsync(cancellationToken);
+
+        public async Task<RoomState> GetRoomAvailabilityState(CheckRoomAvailableRequest checkRoomAvailableRequest, CancellationToken cancellationToken)
         {
             try
             {
-                var reservation = await appDbContext.Reservations?.Where(r => r.Date == checkRoomAvailableRequest.Date && r.RoomId == checkRoomAvailableRequest.RoomId)?.FirstOrDefaultAsync();
+                var reservation = await appDbContext.Reservations?.Where(r => r.Date == checkRoomAvailableRequest.Date && r.RoomId == checkRoomAvailableRequest.RoomId)?.FirstOrDefaultAsync(cancellationToken);
                 if (reservation != null)
                     return RoomState.Occupied;
                 else
@@ -76,7 +83,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             }
         }
 
-        public async Task<BookState> UnbookingRoom(UnbookRoomRequest unbookRoomRequest)
+        public async Task<BookState> UnbookingRoom(UnbookRoomRequest unbookRoomRequest, CancellationToken cancellationToken)
         {
             if (unbookRoomRequest.ReservationId <= 0)
             {
@@ -85,7 +92,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             }
 
             var reservation = await appDbContext.Reservations
-                .FirstOrDefaultAsync(r => r.Id == unbookRoomRequest.ReservationId && r.RoomId == unbookRoomRequest.RoomId);
+                .FirstOrDefaultAsync(r => r.Id == unbookRoomRequest.ReservationId && r.RoomId == unbookRoomRequest.RoomId, cancellationToken);
 
             if (reservation == null)
             {
@@ -94,7 +101,7 @@ namespace RBA.DBase.Workers.RoomWorkers
             }
 
             appDbContext.Reservations.Remove(reservation);
-            await appDbContext.SaveChangesAsync();
+            await appDbContext.SaveChangesAsync(cancellationToken);
             return BookState.Cancelled;
         }
     }

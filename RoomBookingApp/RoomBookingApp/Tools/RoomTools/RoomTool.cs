@@ -1,5 +1,11 @@
 ﻿using ModelContextProtocol.Server;
 using RBA.DBase.Managers.Room;
+using RBA.Models.Models.RoomBookingModels;
+using RBA.Models.Request.RoomBooking.ChangeBookingSettings;
+using RBA.Models.Request.RoomBooking.CheckRoomAvailable;
+using RBA.Models.Request.RoomBooking.FindAvailable;
+using RBA.Models.Request.RoomBooking.UnbookRoom;
+using RBA.Models.States;
 using System.ComponentModel;
 
 namespace RoomBookingApp.Tools.RoomTools
@@ -12,6 +18,41 @@ namespace RoomBookingApp.Tools.RoomTools
         {
             logger.LogInformation("Retrieving all rooms.");
             return await roomManager.GetAllRooms(cancellationToken);
+        }
+
+        [McpServerTool(ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+        [Description("Checks if a room is available for booking.")]
+        public async Task<CheckRoomAvailableResponse> CheckRoomAvailable(CheckRoomAvailableRequest request, CancellationToken cancellationToken)
+        {
+            logger.LogInformation("Checking room availability.");
+            return new CheckRoomAvailableResponse
+            {
+                roomState = await roomManager.CheckIfRoomIsAvailable(request, cancellationToken)
+            };
+        }
+
+        [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false)]
+        [Description("Changes the settings for a room booking.")]
+        public async Task<ChangesState> ChangeBookingSettings(ChangeBookingSettingsRequest request, CancellationToken cancellationToken)
+        {
+            logger.LogInformation("Changing room booking settings.");
+            return await roomManager.ChangeBookingSettings(request, cancellationToken);
+        }
+
+        [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false)]
+        [Description("Unbooks a room in the system.")]
+        public async Task<BookState> UnbookRoom(UnbookRoomRequest request, CancellationToken cancellationToken)
+        {
+            logger.LogInformation("Unbooking room.");
+            return await roomManager.UnbookRoom(request, cancellationToken);
+        }
+
+        [McpServerTool(ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+        [Description("Finds available rooms in the system.")]
+        public async Task<IEnumerable<RoomModel>> FindAvailableRooms(FindAvailableRoomRequest request, CancellationToken cancellationToken)
+        {
+            logger.LogInformation("Finding available rooms.");
+            return await roomManager.FindAvailableRooms(request, cancellationToken);
         }
     }
 }

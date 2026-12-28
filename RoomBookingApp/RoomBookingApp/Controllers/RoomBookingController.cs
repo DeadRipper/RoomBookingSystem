@@ -24,42 +24,42 @@ namespace RoomBookingApp.Controllers
 
         [Authorize]
         [HttpPost("bookRoom")]
-        public async Task<IActionResult> BookRoom([FromBody] BookRoomRequest request)
+        public async Task<IActionResult> BookRoom([FromBody] BookRoomRequest request, CancellationToken cancellationToken)
         {
             return Ok(new BookRoomResponse
             {
                 RequestId = request.RequestId,
                 RoomId = request.RoomId,
-                BookState = await _roomManagment.BookRoom(request)
+                BookState = await _roomManagment.BookRoom(request, cancellationToken)
             });
         }
 
         [Authorize]
         [HttpPost("unbookRoom")]
-        public async Task<IActionResult> UnbookRoom([FromBody] UnbookRoomRequest request)
+        public async Task<IActionResult> UnbookRoom([FromBody] UnbookRoomRequest request, CancellationToken cancellationToken)
         {
             return Ok(new UnbookRoomResponse
             {
                 RequestId = request.RequestId,
-                BookState = await _roomManagment.UnbookRoom(request)
+                BookState = await _roomManagment.UnbookRoom(request, cancellationToken)
             });
         }
 
         [Authorize]
         [HttpPost("changeBookingSettings")]
-        public async Task<IActionResult> ChangeBookingSettings([FromBody] ChangeBookingSettingsRequest request)
+        public async Task<IActionResult> ChangeBookingSettings([FromBody] ChangeBookingSettingsRequest request, CancellationToken cancellationToken)
         {
-            return Ok(_roomManagment.ChangeBookingSettings(request));
+            return Ok(await _roomManagment.ChangeBookingSettings(request, cancellationToken));
         }
 
         [Authorize]
         [HttpPost("checkAvailable")]
-        public async Task<IActionResult> CheckAvailable([FromBody] CheckRoomAvailableRequest request)
+        public async Task<IActionResult> CheckAvailable([FromBody] CheckRoomAvailableRequest request, CancellationToken cancellationToken)
         {
             return Ok(new CheckRoomAvailableResponse
             {
                 RequestId = request.RequestId,
-                roomState = await _roomManagment.CheckIfRoomIsAvailable(request)
+                roomState = await _roomManagment.CheckIfRoomIsAvailable(request, cancellationToken)
             });
         }
     }

@@ -60,110 +60,110 @@ namespace RBA.DBase.Tests
         }
 
         [Test, TestCaseSource(nameof(ValidBookingRequests))]
-        public async Task Check_success_booking_room(BookRoomRequest request)
+        public async Task Check_success_booking_room(BookRoomRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
             // Clear reservations to simulate room availability
             context.Reservations.RemoveRange(context.Reservations);
             context.SaveChanges();
-            var result = await new RoomDbWorker(context, loggerMock.Object).BookingRoom(request);
+            var result = await new RoomDbWorker(context, loggerMock.Object).BookingRoom(request, cancellationToken);
             Assert.That(result, Is.EqualTo(BookState.Confirmed));
         }
 
         [Test, TestCaseSource(nameof(ValidBookingRequests))]
-        public async Task Check_double_booking_returns_failed(BookRoomRequest request)
+        public async Task Check_double_booking_returns_failed(BookRoomRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
-            await new RoomDbWorker(context, loggerMock.Object).BookingRoom(request);
+            await new RoomDbWorker(context, loggerMock.Object).BookingRoom(request, cancellationToken);
             using var context2 = new AppDbContext(_contextOptions);
-            var result = await new RoomDbWorker(context2, loggerMock.Object).BookingRoom(request);
+            var result = await new RoomDbWorker(context2, loggerMock.Object).BookingRoom(request, cancellationToken);
             Assert.That(result, Is.EqualTo(BookState.Failed));
         }
 
         [Test, TestCaseSource(nameof(InvalidBookingRequests))]
-        public async Task Check_invalid_booking_returns_failed(BookRoomRequest request)
+        public async Task Check_invalid_booking_returns_failed(BookRoomRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
-            var result = await new RoomDbWorker(context, loggerMock.Object).BookingRoom(request);
+            var result = await new RoomDbWorker(context, loggerMock.Object).BookingRoom(request, cancellationToken);
             Assert.That(result, Is.EqualTo(BookState.Failed));
         }
 
         [Test, TestCaseSource(nameof(ValidCheckRoomAvailableRequests))]
-        public async Task Check_room_available_success(CheckRoomAvailableRequest request)
+        public async Task Check_room_available_success(CheckRoomAvailableRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
             // Clear reservations to simulate room availability
             context.Reservations.RemoveRange(context.Reservations);
             context.SaveChanges();
-            var result = await new RoomDbWorker(context, loggerMock.Object).GetRoomAvailabilityState(request);
+            var result = await new RoomDbWorker(context, loggerMock.Object).GetRoomAvailabilityState(request, cancellationToken);
             Assert.That(result, Is.EqualTo(RoomState.Available));
         }
 
         [Test, TestCaseSource(nameof(ValidCheckRoomAvailableRequests))]
-        public async Task Check_room_available_failed(CheckRoomAvailableRequest request)
+        public async Task Check_room_available_failed(CheckRoomAvailableRequest request, CancellationToken cancellationToken)
         {
             // Context 1 — seed
             using var context = new AppDbContext(_contextOptions);
             // Context 2 — act (fresh, like a real HTTP request would get)
             using var context2 = new AppDbContext(_contextOptions);
-            var result = await new RoomDbWorker(context2, loggerMock.Object).GetRoomAvailabilityState(request);
+            var result = await new RoomDbWorker(context2, loggerMock.Object).GetRoomAvailabilityState(request, cancellationToken);
             Assert.That(result, Is.EqualTo(RoomState.Occupied));
         }
 
         [Test, TestCaseSource(nameof(ValidUnbookRoomRequests))]
-        public async Task Check_unbook_success_with_room_and_reservation(UnbookRoomRequest request)
+        public async Task Check_unbook_success_with_room_and_reservation(UnbookRoomRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
-            var result = await new RoomDbWorker(context, loggerMock.Object).UnbookingRoom(request);
+            var result = await new RoomDbWorker(context, loggerMock.Object).UnbookingRoom(request, cancellationToken);
             Assert.That(result, Is.EqualTo(BookState.Cancelled));
         }
 
         [Test, TestCaseSource(nameof(InvalidUnbookRoomRequestsWithoutRoom))]
-        public async Task Check_unbook_false_without_room(UnbookRoomRequest request)
+        public async Task Check_unbook_false_without_room(UnbookRoomRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
-            var result = await new RoomDbWorker(context, loggerMock.Object).UnbookingRoom(request);
+            var result = await new RoomDbWorker(context, loggerMock.Object).UnbookingRoom(request, cancellationToken);
             Assert.That(result, Is.EqualTo(BookState.Failed));
         }
 
         [Test, TestCaseSource(nameof(InvalidUnbookRoomRequestsWithoutReservationId))]
-        public async Task Check_unbook_false_without_reservation_id(UnbookRoomRequest request)
+        public async Task Check_unbook_false_without_reservation_id(UnbookRoomRequest request, CancellationToken cancellationToken)
         {
             using var context = new AppDbContext(_contextOptions);
-            var result = await new RoomDbWorker(context, loggerMock.Object).UnbookingRoom(request);
+            var result = await new RoomDbWorker(context, loggerMock.Object).UnbookingRoom(request, cancellationToken);
             Assert.That(result, Is.EqualTo(BookState.Failed));
         }
 
         #region [Test request fixtures]
-        public static IEnumerable<BookRoomRequest> ValidBookingRequests()
+        public static IEnumerable<TestCaseData> ValidBookingRequests()
         {
-            yield return new BookRoomRequest { RoomId = 1, UserId = 1, BookingDate = DateTime.Parse("2024-01-01T09:00:00"), MeetingTitle = "Meeting" };
+            yield return new TestCaseData(new BookRoomRequest { RoomId = 1, UserId = 1, BookingDate = DateTime.Parse("2024-01-01T09:00:00"), MeetingTitle = "Meeting" }, CancellationToken.None);
         }
 
-        public static IEnumerable<BookRoomRequest> InvalidBookingRequests()
+        public static IEnumerable<TestCaseData> InvalidBookingRequests()
         {
-            yield return new BookRoomRequest { RoomId = 999, UserId = 1, BookingDate = DateTime.Parse("2024-01-01T09:00:00"), MeetingTitle = "Meeting" };
-            yield return new BookRoomRequest { RoomId = 1, UserId = 999, BookingDate = DateTime.Parse("2024-01-01T09:00:00"), MeetingTitle = "Meeting" };
+            yield return new TestCaseData(new BookRoomRequest { RoomId = 999, UserId = 1, BookingDate = DateTime.Parse("2024-01-01T09:00:00"), MeetingTitle = "Meeting" }, CancellationToken.None);
+            yield return new TestCaseData(new BookRoomRequest { RoomId = 1, UserId = 999, BookingDate = DateTime.Parse("2024-01-01T09:00:00"), MeetingTitle = "Meeting" }, CancellationToken.None);
         }
 
-        public static IEnumerable<CheckRoomAvailableRequest> ValidCheckRoomAvailableRequests()
+        public static IEnumerable<TestCaseData> ValidCheckRoomAvailableRequests()
         {
-            yield return new CheckRoomAvailableRequest { RoomId = 1, Date = DateTime.Parse("2024-01-01T09:00:00") };
+            yield return new TestCaseData(new CheckRoomAvailableRequest { RoomId = 1, Date = DateTime.Parse("2024-01-01T09:00:00") }, CancellationToken.None);
         }
 
-        public static IEnumerable<UnbookRoomRequest> ValidUnbookRoomRequests()
+        public static IEnumerable<TestCaseData> ValidUnbookRoomRequests()
         {
-            yield return new UnbookRoomRequest { ReservationId = 1, RoomId = 1 };
+            yield return new TestCaseData(new UnbookRoomRequest { ReservationId = 1, RoomId = 1 }, CancellationToken.None);
         }
 
-        public static IEnumerable<UnbookRoomRequest> InvalidUnbookRoomRequestsWithoutRoom()
+        public static IEnumerable<TestCaseData> InvalidUnbookRoomRequestsWithoutRoom()
         {
-            yield return new UnbookRoomRequest { ReservationId = 1 };
+            yield return new TestCaseData(new UnbookRoomRequest { ReservationId = 1 }, CancellationToken.None);
         }
 
-        public static IEnumerable<UnbookRoomRequest> InvalidUnbookRoomRequestsWithoutReservationId()
+        public static IEnumerable<TestCaseData> InvalidUnbookRoomRequestsWithoutReservationId()
         {
-            yield return new UnbookRoomRequest { RoomId = 1 };
+            yield return new TestCaseData(new UnbookRoomRequest { RoomId = 1 }, CancellationToken.None);
         }
         #endregion
     }
