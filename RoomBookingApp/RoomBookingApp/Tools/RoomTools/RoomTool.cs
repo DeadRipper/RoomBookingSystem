@@ -51,6 +51,12 @@ namespace RoomBookingApp.Tools.RoomTools
         [Description("Finds available rooms in the system.")]
         public async Task<IEnumerable<FindAvailableRoomResponse>> FindAvailableRooms([Description("The request containing the criteria for finding available rooms. DateTime in UTC.")] FindAvailableRoomRequest request, CancellationToken cancellationToken)
         {
+            if (request.Date == null || request.Capacity == null)
+            {
+                logger.LogInformation("Invalid request for finding available rooms.");
+                throw new ArgumentException("Invalid request: Date and Capacity must be provided.");
+            }
+
             logger.LogInformation("Finding available rooms.");
             return await roomManager.FindAvailableRooms(request, cancellationToken);
         }

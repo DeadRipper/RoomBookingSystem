@@ -60,12 +60,14 @@ namespace RBA.DBase.Workers.RoomWorkers
             if (findAvailableRoomRequest.Date == null || findAvailableRoomRequest.Capacity == null)
                 return Enumerable.Empty<FindAvailableRoomResponse>();
 
+            var dateUtc = findAvailableRoomRequest.Date.Value.ToUniversalTime();
+
             var result = await appDbContext.Rooms.AsNoTracking()
                 .Include(r => r.Amenities)
                 .Where(r => 
-                !appDbContext.Reservations.Any(res => res.RoomId == r.Id && res.Date.ToUniversalTime() == findAvailableRoomRequest.Date.Value.ToUniversalTime()) 
+                !appDbContext.Reservations.Any(res => res.Date.ToUniversalTime() == dateUtc) 
                 && r.Capacity >= findAvailableRoomRequest.Capacity)
-                .Select(r => new FindAvailableRoomResponse { Id = r.Id, Name = r.Name })
+                .Select(r => new FindAvailableRoomResponse { RoomId = r.Id, Name = r.Name })
                 .ToListAsync(cancellationToken);
 
             return result;

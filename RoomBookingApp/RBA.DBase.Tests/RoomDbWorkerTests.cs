@@ -141,6 +141,14 @@ namespace RBA.DBase.Tests
             using var context = new AppDbContext(_contextOptions);
             var result = await new RoomDbWorker(context, loggerMock.Object).FindAvailableRooms(request, cancellationToken);
             Assert.That(result, Is.Not.Empty);
+            
+            var reservedRoomIds = await context.Reservations
+                .Where(r => r.Date == request.Date)
+                .Select(r => r.RoomId)
+                .ToListAsync(cancellationToken);
+
+            Assert.That(result.All(r => !reservedRoomIds.Contains(r.RoomId)), Is.True, "Some available rooms are actually reserved.");
+            Assert.That(result.All(r => context.Rooms.Any(room => room.Id == r.RoomId && room.Capacity >= request.Capacity)), Is.True, "Some available rooms do not meet the capacity requirement.");
         }
 
         [Test, TestCaseSource(nameof(InvalidFindAvailableRoomRequests))]
