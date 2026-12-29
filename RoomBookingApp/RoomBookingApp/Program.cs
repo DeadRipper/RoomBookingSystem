@@ -16,7 +16,7 @@ using RBA.DBase.Workers.RoomWorkers;
 using RBA.DBase.Workers.UserWorkers;
 using RoomBookingApp.Helpers;
 using RoomBookingApp.Helpers.ExceptionHelper;
-using RoomBookingApp.Middlewares;
+//using RoomBookingApp.Middlewares;
 using RoomBookingApp.Tools.RoomTools;
 using RoomBookingApp.Tools.UserTools;
 
@@ -58,7 +58,7 @@ namespace RoomBookingApp
 
             builder.Services.AddHttpLogging(logging =>
             {
-                logging.LoggingFields = HttpLoggingFields.Request | HttpLoggingFields.Response;
+                logging.LoggingFields = HttpLoggingFields.RequestBody | HttpLoggingFields.ResponseBody | HttpLoggingFields.RequestPath | HttpLoggingFields.Duration;
             });
 
             builder.Services.AddAuthentication(cfg =>

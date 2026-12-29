@@ -11,7 +11,6 @@ namespace RoomBookingApp.Controllers
     [ApiController]
     public class TokenController(IAuthManager authManager) : ControllerBase
     {
-        //[Consumes("application/json")]
         [HttpPost("getToken")]
         public async Task<IActionResult> GetToken([FromBody] GetTokenRequest request, CancellationToken cancellationToken)
         {
