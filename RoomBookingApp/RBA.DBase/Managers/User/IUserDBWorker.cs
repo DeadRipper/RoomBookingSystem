@@ -22,6 +22,6 @@ namespace RBA.DBase.Managers.DbWorker
         Task<int> GetUserId(GetUserIdRequest request);
         Task<UserModel> GetUserById(GetUserByIdRequest request);
         Task<List<int>> GetAllUsersId();
-        Task<bool> AddUserAsync(RegistrationRequest request, CancellationToken cancellationToken);
+        Task<RegistrationState> AddUserAsync(RegistrationRequest request, CancellationToken cancellationToken);
     }
 }

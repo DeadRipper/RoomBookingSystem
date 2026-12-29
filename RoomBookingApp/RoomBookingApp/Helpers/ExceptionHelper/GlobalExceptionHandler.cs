@@ -34,6 +34,11 @@ namespace RoomBookingApp.Helpers.ExceptionHelper
                     problemDetails.Detail = "The request took too long to complete and was canceled.";
                     problemDetails.Title = "The request was canceled.";
                     break;
+                case DuplicateUserException duplicateUserException:
+                    httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+                    problemDetails.Detail = "User already exists.";
+                    problemDetails.Title = "Duplicate User Error";
+                    break;
                 default:
                     httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
                     problemDetails.Detail = "An unexpected error occurred.";

@@ -5,6 +5,8 @@ using RBA.Models.Models.RoomBookingModels;
 using RBA.Models.Request.User.GetUserById;
 using RBA.Models.Request.User.GetUserId;
 using RBA.Models.Request.User.Registration;
+using RBA.Models.States;
+using RoomBookingApp.Helpers.ExceptionHelper;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,21 +21,26 @@ namespace RBA.DBase.Workers.UserWorkers
             var result = await dBWorker.AddUserAsync(request, cancellationToken);
             logger.LogInformation("UserWorker: RegistrateUserAsync completed with result: {Result}", result);
 
-            if (!result)
+            switch (result)
             {
-                return new RegistrationResponse
-                {
-                    ErrorCode = 1,
-                    ErrorMessage = "Failed to register user"
-                };
+                case RegistrationState.Approved:
+                    return new RegistrationResponse
+                    {
+                        UserName = request.UserName,
+                        Email = request.Email,
+                        Password = request.Password
+                    };
+                case RegistrationState.Rejected:
+                    return new RegistrationResponse
+                    {
+                        ErrorCode = 1,
+                        ErrorMessage = "Failed to register user"
+                    };
+                case RegistrationState.Duplicate:
+                    throw new DuplicateUserException("User already exists");
+                default:
+                    throw new InvalidOperationException("Unexpected registration state");
             }
-
-            return new RegistrationResponse
-            {
-                UserName = request.UserName,
-                Email = request.Email,
-                Password = request.Password
-            };
         }
 
         public async Task<int> GetUserId(GetUserIdRequest request)

@@ -26,24 +26,26 @@ namespace RBA.DBase.Workers.UserWorkers
 {
     public class UserDbWorker(AppDbContext appDbContext, ILogger<UserDbWorker> logger) : IUserDBWorker
     {
-        public async Task<bool> AddUserAsync(RegistrationRequest request, CancellationToken cancellationToken)
+        public async Task<RegistrationState> AddUserAsync(RegistrationRequest request, CancellationToken cancellationToken)
         {
-            try
+            var existingUser = await appDbContext.Users.FirstOrDefaultAsync(u => u.UserName == request.UserName || u.Email == request.Email, cancellationToken);
+
+            if (existingUser != null)
             {
-                await appDbContext.Users.AddAsync(new UserModel
-                {
-                    UserName = request.UserName,
-                    Password = PasswordHasher.Hash(request.Password),
-                    Email = request.Email
-                }, cancellationToken);
-                await appDbContext.SaveChangesAsync(cancellationToken);
+                logger.LogWarning("User already exists");
+                return RegistrationState.Duplicate;
             }
-            catch (Exception ex)
+
+            await appDbContext.Users.AddAsync(new UserModel
             {
-                logger.LogError(ex, "Error adding user to the database");
-                return false;
-            }
-            return true;
+                UserName = request.UserName,
+                Password = PasswordHasher.Hash(request.Password),
+                Email = request.Email
+            }, cancellationToken);
+
+            await appDbContext.SaveChangesAsync(cancellationToken);
+
+            return RegistrationState.Approved;
         }
 
         public async Task<int> GetUserId(GetUserIdRequest request)
