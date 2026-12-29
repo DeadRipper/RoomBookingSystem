@@ -6,6 +6,7 @@ using RBA.Models.Models;
 using RBA.Models.Request.RoomBooking.BookRoom;
 using RBA.Models.Request.RoomBooking.ChangeBookingSettings;
 using RBA.Models.Request.RoomBooking.CheckRoomAvailable;
+using RBA.Models.Request.RoomBooking.GetAllRooms;
 using RBA.Models.Request.RoomBooking.UnbookRoom;
 using RBA.Models.States;
 using System.Text.Json;
@@ -14,10 +15,17 @@ namespace RBA.DBase.Workers.RoomWorkers
 {
     public class RoomWorker(ICacheWorker cacheWorker, IRoomDbManager dbWorker, ILogger<RoomWorker> logger) : IRoomManager
     {
-        public async Task<string> GetAllRooms(CancellationToken cancellationToken)
+        public async Task<IEnumerable<GetAllRoomsResponse>> GetAllRooms(CancellationToken cancellationToken)
         {
             logger.LogInformation("Getting information for all rooms");
-            return JsonSerializer.Serialize(await dbWorker.GetAllRooms(cancellationToken));
+            var response = await dbWorker.GetAllRooms(cancellationToken);
+
+            if (response.Count() == 0)
+            {
+                logger.LogWarning("No rooms found.");
+            }
+
+            return response;
         }
 
         public async Task<string> GetRoomInfo()
@@ -52,7 +60,7 @@ namespace RBA.DBase.Workers.RoomWorkers
         public async Task<ChangesState> ChangeBookingSettings(ChangeBookingSettingsRequest changeBookingSettingsRequest)
         {
             logger.LogInformation("Attempting to change booking settings for room ID: {RoomId}", changeBookingSettingsRequest.RoomId);
-            cacheWorker.InsertNewChanges(changeBookingSettingsRequest);
+            //cacheWorker.InsertNewChanges(changeBookingSettingsRequest);
             logger.LogInformation("End changing booking settings for room ID: {RoomId}; Status: {changesState}", changeBookingSettingsRequest.RoomId, ChangesState.Accepted);
             return ChangesState.Accepted;
         }

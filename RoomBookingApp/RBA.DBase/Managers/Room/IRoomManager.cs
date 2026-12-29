@@ -1,6 +1,7 @@
 ﻿using RBA.Models.Request.RoomBooking.BookRoom;
 using RBA.Models.Request.RoomBooking.ChangeBookingSettings;
 using RBA.Models.Request.RoomBooking.CheckRoomAvailable;
+using RBA.Models.Request.RoomBooking.GetAllRooms;
 using RBA.Models.Request.RoomBooking.UnbookRoom;
 using RBA.Models.States;
 using System;
@@ -16,6 +17,6 @@ namespace RBA.DBase.Managers.Room
         Task<BookState> UnbookRoom(UnbookRoomRequest unbookRoomRequest);
         Task<ChangesState> ChangeBookingSettings(ChangeBookingSettingsRequest changeBookingSettingsRequest);
         Task<string> GetRoomInfo();
-        Task<string> GetAllRooms(CancellationToken cancellationToken);
+        Task<IEnumerable<GetAllRoomsResponse>> GetAllRooms(CancellationToken cancellationToken);
     }
 }

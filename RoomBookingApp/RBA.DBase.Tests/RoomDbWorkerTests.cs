@@ -134,6 +134,14 @@ namespace RBA.DBase.Tests
             Assert.That(result, Is.EqualTo(BookState.Failed));
         }
 
+        [Test]
+        public async Task Check_get_all_rooms_returns_rooms()
+        {
+            using var context = new AppDbContext(_contextOptions);
+            var result = await new RoomDbWorker(context, loggerMock.Object).GetAllRooms(CancellationToken.None);
+            Assert.That(result.Count(), Is.EqualTo(1));
+        }
+
         #region [Test request fixtures]
         public static IEnumerable<BookRoomRequest> ValidBookingRequests()
         {

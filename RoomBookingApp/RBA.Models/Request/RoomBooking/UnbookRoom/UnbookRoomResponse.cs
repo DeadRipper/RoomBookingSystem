@@ -2,11 +2,14 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace RBA.Models.Request.RoomBooking.UnbookRoom
 {
     public class UnbookRoomResponse : ResponseBase
     {
-        public BookState BookState { get; set; }
+        [JsonPropertyName("bookState")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public BookState? BookState { get; set; }
     }
 }

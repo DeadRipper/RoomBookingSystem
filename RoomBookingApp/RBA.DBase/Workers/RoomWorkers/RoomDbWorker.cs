@@ -5,6 +5,7 @@ using RBA.DBase.Managers.Room;
 using RBA.Models.Models.RoomBookingModels;
 using RBA.Models.Request.RoomBooking.BookRoom;
 using RBA.Models.Request.RoomBooking.CheckRoomAvailable;
+using RBA.Models.Request.RoomBooking.GetAllRooms;
 using RBA.Models.Request.RoomBooking.UnbookRoom;
 using RBA.Models.States;
 using System;
@@ -54,9 +55,21 @@ namespace RBA.DBase.Workers.RoomWorkers
             return BookState.Confirmed;
         }
 
-        public async Task<IEnumerable<RoomModel>> GetAllRooms(CancellationToken cancellationToken)
+        public async Task<IEnumerable<GetAllRoomsResponse>> GetAllRooms(CancellationToken cancellationToken)
         {
-            return await appDbContext.Rooms.Where(x => x.Id != 0).ToListAsync(cancellationToken);
+            var result = await appDbContext.Rooms.Where(x => x.Id != 0).ToListAsync(cancellationToken);
+
+            if (result == null)
+                return Enumerable.Empty<GetAllRoomsResponse>();
+
+            return result.Select(room => new GetAllRoomsResponse
+            {
+                Name = room.Name,
+                Floor = room.Floor,
+                Capacity = room.Capacity,
+                Amenities = room.Amenities,
+                Image = room.Image
+            });
         }
 
         public async Task<RoomState> GetRoomAvailabilityState(CheckRoomAvailableRequest checkRoomAvailableRequest)

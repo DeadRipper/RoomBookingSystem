@@ -19,3 +19,9 @@ Accept: application/json
 Content-Type: application/json
 
 {"UserName": "1", "Password": "1"}
+
+###
+POST {{RoomBookingApp_HostAddress}}/api/RoomBooking/getAllrooms
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwianRpIjoiMzExZjg5M2YtNjdjYS00NDEzLWE4N2UtMmUyNTY2M2VmZWM2Iiwic2NvcGUiOiJyb29tcy5yZWFkIHJvb21zLmJvb2siLCJleHAiOjE3OTg1ODAwNDQsImlzcyI6Imh0dHBzOi8vYXV0aC5yb29tYm9va2luZy5sb2NhbCIsImF1ZCI6InJvb21ib29raW5nLWFwaSJ9.0s2JyYTBvTOI3JNcisLRi6aIPYYvJI_iZmUyTbcTRi8
